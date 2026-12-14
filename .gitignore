@@ -1,0 +1,18 @@
+# Dataset files
+data/
+raw/
+
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Credentials and environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
