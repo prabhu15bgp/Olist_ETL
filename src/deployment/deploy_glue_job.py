@@ -11,6 +11,9 @@ def main():
     # Create S3 client
     s3=session.client("s3")
 
+    # Create Glue client
+    glue = session.client("glue")
+
     # Local ETL Script location
     script_path =(
         Path(__file__).resolve().parents[1]
@@ -30,6 +33,22 @@ def main():
     )
 
     print("ETL Script Uploaded Successfully")
+
+    response=glue.create_job(
+        Name="olist-bronze-to-silver",
+        Role="arn:aws:iam::922685583478:role/OlistGlueETLRole",
+        Command={
+            "Name":"glueetl",
+            "ScriptLocation":f"s3://{script_bucket}/{script_key}",
+            "PythonVersion":"3"
+        },
+        GlueVersion="5.0",
+        WorkerType="G.1X",
+        NumberOfWorkers=2
+    )
+
+    print("Glue job created Successfully!")
+    print("Job Name:",response["Name"])
 
 if __name__ == "__main__":
     main()
