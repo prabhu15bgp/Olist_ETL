@@ -8,7 +8,7 @@ from pyspark.context import SparkContext
 from pyspark.sql import functions as F
 
 # Get Job parameters
-arg = getResolvedOptions(
+args = getResolvedOptions(
     sys.argv,
     ["JOB_NAME","DATABASE_NAME","SILVER_BUCKET"]
 )

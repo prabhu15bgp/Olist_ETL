@@ -34,21 +34,40 @@ def main():
 
     print("ETL Script Uploaded Successfully")
 
-    response=glue.create_job(
-        Name="olist-bronze-to-silver",
-        Role="arn:aws:iam::922685583478:role/OlistGlueETLRole",
-        Command={
-            "Name":"glueetl",
-            "ScriptLocation":f"s3://{script_bucket}/{script_key}",
-            "PythonVersion":"3"
-        },
-        GlueVersion="5.0",
-        WorkerType="G.1X",
-        NumberOfWorkers=2
+    # Update existing Glue Job
+    response=glue.update_job(
+        JobName="olist-bronze-to-silver",
+        JobUpdate={
+            "Role":"arn:aws:iam::922685583478:role/OlistGlueETLRole",
+            "Command":{
+                "Name":"glueetl",
+                "ScriptLocation":f"s3://{script_bucket}/{script_key}",
+                "PythonVersion":"3"
+            },
+
+            "DefaultArguments" : {
+                "--DATABASE_NAME": "olist-etl-db",
+                "--SILVER_BUCKET": "olist-etl-jusku-silver",
+                "--job-language": "python"
+            },
+
+            "GlueVersion": "5.0",
+            "WorkerType": "G.1X",
+            "NumberOfWorkers": 2
+
+        }
+        
     )
 
-    print("Glue job created Successfully!")
-    print("Job Name:",response["Name"])
+    print("Glue Job Configuration updated Successfully!")
+
+    # Start Glue Job
+    run_response = glue.start_job_run(
+        JobName="olist-bronze-to-silver"
+    )
+
+    print("Glue Job Started Successfully")
+    print("Job Run ID:",run_response["JobRunId"])
 
 if __name__ == "__main__":
     main()
